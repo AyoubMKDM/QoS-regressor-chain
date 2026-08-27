@@ -1,0 +1,148 @@
+"""
+data_prep.py
+============
+Data loading and feature-engineering utilities for the WSDream QoS
+SVD-LightGBM regressor chain pipeline.
+"""
+
+from __future__ import annotations
+
+from typing import List, Tuple
+
+import numpy as np
+import pandas as pd
+from haversine import haversine_vector, Unit
+from sklearn.compose import ColumnTransformer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import train_test_split
+import category_encoders as ce
+
+# Service IDs with incomplete/malformed metadata, excluded per the
+# paper's preprocessing description.
+BAD_SERVICE_IDS = [4700, 4701, 4702]
+
+# Country centroids used as a fallback when a service's *country* has no
+# recorded coordinates at all to take a median from.
+COUNTRY_CENTROID_LAT = {"Slovakia": 48.6690, "Cyprus": 35.1264}
+COUNTRY_CENTROID_LON = {"Slovakia": 19.6990, "Cyprus": 33.4299}
+
+# Categorical columns fed to BOTH the ordinal encoder and the target
+# encoder. This duplication (ordinal + target encoding of the very same
+# columns)
+CAT_COLS = [
+    "user_id", "service_id", "Service Provider",
+    "Latitude_was_missing", "Longitude_was_missing",
+    "AS_user", "AS_service",
+]
+
+NUM_FEATURES = [
+    "Latitude_user", "Longitude_user",
+    "Latitude_service", "Longitude_service",
+    "distance_km",
+]
+CAT_FEATURES = [
+    "user_id", "service_id", "Service Provider", "WSDL Address",
+    "Latitude_was_missing", "Longitude_was_missing",
+    "AS_user", "AS_service",
+]
+FEATURE_COLS = CAT_FEATURES + NUM_FEATURES
+CAT_INDICES = list(range(len(CAT_COLS)))  # ordinal-encoded cats come first in the transformed matrix
+
+
+def load_interactions(path: str) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Load the raw interactions CSV and apply the paper's exclusion rules.
+
+    Returns
+    -------
+    X_all : DataFrame with columns ['user_id', 'service_id']
+    y_all : DataFrame with columns ['response time', 'throughput']
+    """
+    df = pd.read_csv(path).dropna().reset_index(drop=True)
+    df = df.rename(columns={"User ID": "user_id", "Service ID": "service_id"})
+    df = df[~df["service_id"].isin(BAD_SERVICE_IDS)].reset_index(drop=True)
+
+    X_all = df[["user_id", "service_id"]].copy()
+    y_all = df[["response time", "throughput"]].copy()
+    return X_all, y_all
+
+
+def load_users(path: str) -> pd.DataFrame:
+    df = pd.read_csv(path).rename(columns={"User ID": "user_id"})
+    df["user_id"] = df["user_id"].astype("int32")
+    df["Latitude"] = df["Latitude"].astype("float32")
+    df["Longitude"] = df["Longitude"].astype("float32")
+    return df
+
+
+def load_services(path: str) -> pd.DataFrame:
+    df = pd.read_csv(path).rename(columns={"Service ID": "service_id"}).drop_duplicates()
+    df["service_id"] = df["service_id"].astype("int32")
+    df["Country"] = df["Country"].astype("category")
+
+    coord_cols = ["Latitude", "Longitude"]
+    for col in coord_cols:
+        df[f"{col}_was_missing"] = df[col].isna().astype("int8")
+
+    df[coord_cols] = (
+        df.groupby("Country")[coord_cols]
+          .transform(lambda x: x.fillna(x.median()))
+    ).astype("float32")
+
+    df["Latitude"] = df["Latitude"].fillna(df["Country"].map(COUNTRY_CENTROID_LAT)).astype("float32")
+    df["Longitude"] = df["Longitude"].fillna(df["Country"].map(COUNTRY_CENTROID_LON)).astype("float32")
+    return df
+
+
+def split_train_valid(X: pd.DataFrame, y, valid_frac: float = 0.05, seed: int = 0):
+    n = len(X)
+    valid_size = int(round(valid_frac * n))
+    valid_size = max(1, min(valid_size, n - 1))  # keep at least 1 sample on each side
+    return train_test_split(X, y, test_size=valid_size, random_state=seed)
+
+
+def prepare_interaction_data(X_ids: pd.DataFrame, y_rt: pd.Series,
+                              users_df: pd.DataFrame, services_df: pd.DataFrame) -> pd.DataFrame:
+    """Merge user/service metadata onto an (user_id, service_id) frame and
+    add the haversine distance_km feature."""
+    df = X_ids.copy()
+    df["response_time"] = np.asarray(y_rt.values, dtype="float32")
+    df["user_id"] = df["user_id"].astype("int32")
+    df["service_id"] = df["service_id"].astype("int32")
+
+    df = df.merge(users_df, on="user_id", how="left")
+    df = df.merge(services_df, on="service_id", how="left", suffixes=("_user", "_service"))
+
+    user_coords = df[["Latitude_user", "Longitude_user"]].to_numpy()
+    service_coords = df[["Latitude_service", "Longitude_service"]].to_numpy()
+    df["distance_km"] = haversine_vector(user_coords, service_coords, Unit.KILOMETERS).astype("float32")
+    df["distance_km"] = df["distance_km"].fillna(df["distance_km"].median())
+
+    float64_cols = df.select_dtypes(include="float64").columns
+    if len(float64_cols) > 0:
+        df[float64_cols] = df[float64_cols].astype("float32")
+    return df
+
+
+def build_feature_frame(X_ids: pd.DataFrame, y_rt: pd.Series,
+                         users_df: pd.DataFrame, services_df: pd.DataFrame) -> pd.DataFrame:
+    """prepare_interaction_data() + select just the modelling columns."""
+    merged = prepare_interaction_data(X_ids, y_rt, users_df, services_df)
+    feat = merged[FEATURE_COLS].copy()
+    feat["WSDL Address"] = feat["WSDL Address"].fillna("")
+    return feat
+
+
+def build_preprocessor(te_smoothing: float, num_cols: List[str]) -> ColumnTransformer:
+    """The shared ColumnTransformer: ordinal + target encoding for the
+    categorical columns, TF-IDF on WSDL Address, passthrough for the
+    numeric/latent columns."""
+    return ColumnTransformer(
+        transformers=[
+            ("native_enc", ce.OrdinalEncoder(), CAT_COLS),
+            ("target_enc", ce.TargetEncoder(smoothing=te_smoothing), CAT_COLS),
+            ("tfidf", TfidfVectorizer(max_features=41, analyzer="word"), "WSDL Address"),
+            ("passthrough", "passthrough", num_cols),
+        ],
+        remainder="drop",
+        sparse_threshold=0,
+    )

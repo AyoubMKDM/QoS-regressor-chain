@@ -1,0 +1,14 @@
+# Datasets
+dataset/rtMatrix.txt
+dataset/tpMatrix.txt
+dataset/userlist.txt
+dataset/wslist.txt
+
+# Checkpoints and logs
+*.csv
+
+# Python cache
+__pycache__/
+*.pyc
+**/__pycache__/
+*.ipynb
