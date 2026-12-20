@@ -1,87 +1,202 @@
-# SVD-LightGBM Regressor Chain for QoS Prediction
+# SVD–LightGBM Regressor Chain for QoS Prediction
 
-A modular implementation of the two-stage **SVD-LightGBM Regressor Chain** pipeline for Quality-of-Service (QoS) prediction on sparse Web Service datasets (e.g., WSDream).
+Code for the paper **"Precision at the Edge: Combating Stochastic Sparsity via
+Correlation-Aware QoS Prediction"** (JJCIT, under review).
+
+The method predicts the **response time (RT)** and **throughput (TP)** of web
+services when only a small fraction of user–service measurements are observed.
+It works in two stages:
+
+1. **Stage 1: latent features.** A FunkSVD model (L1 loss, L2 regularisation,
+   bold-driver learning rate, best of several random starts) is fitted to each of
+   the RT and TP matrices. To avoid leakage, the training-set latent features are
+   *cross-fitted* (K = 5).
+2. **Stage 2: chained gradient boosting.** A LightGBM model (`regression_l1`)
+   first predicts TP. Its out-of-fold predictions (7 folds) are then passed as an
+   input feature to a second LightGBM model that predicts RT. Both models also use
+   user and service metadata (ordinal and target encoding, TF-IDF on the WSDL
+   address, numeric features) and the Stage-1 outputs.
 
 ---
 
-## 📌 Architecture Overview
-
-The pipeline addresses **stochastic matrix sparsity** and **cross-metric QoS correlation** (Response Time vs. Throughput) in two stages:
-
-1. **Stage 1: Multi-Start FunkSVD Matrix Factorization** (`svd_stage.py`, `FunkSVD.py`)
-   - Custom matrix factorization optimized via Stochastic Gradient Descent (SGD) with **L1 loss**, **L2 regularization**, and a **bold-driver** adaptive learning rate schedule.
-   - **Best-of-N Stabilization ($N=5$)**: Mitigates sensitivity to non-convex initialization by training $N$ independently seeded FunkSVD models on the training split and picking the candidate with the lowest validation MAE.
-   - Extracts $k$-dimensional latent feature vectors ($p_u, q_s$) for users and services.
-
-2. **Stage 2: Leakage-Aware LightGBM Regressor Chain** (`chain_stage.py`, `data_prep.py`)
-   - **Throughput Model**: Predicts throughput using latent factors, geospatial Haversine distance, WSDL TF-IDF text features, and ordinal + target-encoded categorical metadata. Generates **Out-of-Fold (OOF)** predictions to eliminate target leakage.
-   - **Response Time Model**: Predicts response time using all base features plus the OOF-predicted throughput feature as an additional regressor feature.
-
----
-
-## 📂 Repository Layout
+## Repository structure
 
 ```
 .
-├── .gitignore               # Git ignore rules for datasets, CSV checkpoints, and caches
-├── FunkSVD.py               # Custom FunkSVD model (SGD updates + bold-driver adaptation)
-├── svd_stage.py             # Stage 1 multi-start FunkSVD training & latent feature extraction
-├── chain_stage.py           # Stage 2 LightGBM regressor chain with OOF leakage protection
-├── data_prep.py             # Raw WSDream parser, feature engineering & scikit-learn transformers
-├── experiment_runner.py     # Density x seed experiment runner with CSV checkpointing
-├── reporting.py            # Table generation utilities (MAE, RMSE, stage fit times, ablation)
-├── configs.py               # Hyperparameter presets and experiment grid definitions
-├── experiment.ipynb         # Reproduction notebook for running and evaluating the pipeline
-└── dataset/                 # Dataset directory
-    ├── download_dataset#1.py# Automatic downloader for WSDream Dataset #1
-    ├── readme.txt           # WSDream dataset specifications
-    ├── rtMatrix.txt         # Response Time matrix (339 users x 5825 services)
-    ├── tpMatrix.txt         # Throughput matrix (339 users x 5825 services)
-    ├── userlist.txt         # User metadata (IP, Country, AS, Latitude, Longitude)
-    └── wslist.txt           # Service metadata (WSDL URL, Provider, Country, Coordinates)
+├── README.md
+├── requirements.txt
+├── dataset/                  # put the WS-DREAM files here (not tracked)
+└── src/
+    ├── FunkSVD.py            # FunkSVD model (L1 loss, bold-driver LR, numba)
+    ├── data_prep.py          # loading WS-DREAM, feature frame, train/valid split
+    ├── svd_stage.py          # Stage 1: multi-start SVD + K-fold cross-fitting
+    ├── chain_stage.py        # Stage 2: LightGBM models, OOF TP→RT chaining
+    ├── experiment_runner.py  # one density/seed cell + full sweep with checkpointing
+    ├── configs.py            # all hyperparameters, densities, seeds
+    ├── reporting.py          # summary tables (MAE / RMSE / fit time)
+    ├── run_grid.py           # main experiment (density × seed sweep)
+    ├── ablation_suite.py     # definitions of ablation Variants A–G
+    ├── run_ablation_grid.py  # runs the ablation variants
+    ├── run_ablation_D_and_G.py  # paired test: real vs shuffled chained TP
+    ├── tune_lgbm_rt.py       # Optuna tuning of the RT LightGBM model
+    ├── tune_lgbm_tp.py       # Optuna tuning of the TP LightGBM model
+    └── tune_svd_tp.py        # Optuna tuning of the TP SVD (optional)
 ```
+
+All scripts import each other by module name. **Run them from inside `src/`**.
+They look for the data in `../dataset/` first and fall back to `./dataset/`.
 
 ---
 
-## ⚡ Quick Start
+## Installation
 
-### 1. Requirements
-
-Install required dependencies:
+Tested with Python 3.9.
 
 ```bash
-pip install numpy pandas scikit-learn lightgbm haversine category_encoders nbformat matplotlib
+git clone https://github.com/<your-username>/<repo-name>.git
+cd <repo-name>
+python -m venv .venv
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-*(Optional: Install `numba` for accelerated FunkSVD epoch execution).*
-
-### 2. Dataset Setup
-
-If dataset files are missing, run the downloader:
-
-```bash
-python dataset/download_dataset#1.py
-```
-
-### 3. Running the Reproduction Notebook
-
-Launch Jupyter Notebook and run `experiment.ipynb`:
-
-```bash
-jupyter notebook experiment.ipynb
-```
-
-The notebook will:
-- Parse raw WSDream matrices (`rtMatrix.txt`, `tpMatrix.txt`, `userlist.txt`, `wslist.txt`).
-- Demonstrate Stage 1 multi-start FunkSVD initialization.
-- Run the regressor chain across training densities.
-- Output comprehensive MAE, fit-time, and ablation tables.
-- Generate performance diagnostic plots.
+Main dependencies: LightGBM 4.6.0, scikit-learn 1.5, Optuna 4.6.0,
+category_encoders 2.x, numpy, pandas, numba, scipy, haversine.
 
 ---
 
-## 📊 Key Results & Reporting
+## Dataset
 
-- **`comprehensive_mae_table()`**: Summarizes final Response Time MAE ($\text{mean} \pm \text{std}$) across density splits.
-- **`fit_time_table()`**: Reports execution time per stage (FunkSVD RT/TP, LightGBM TP/RT).
-- **`chain_ablation_table()`**: Highlights performance gains of the proposed regressor chain vs. a no-chain baseline.
+The experiments use **WS-DREAM dataset #1** (339 users × 5,825 services, RT and TP
+matrices). Download it from the official repository:
+
+<https://github.com/wsdream/wsdream-dataset> (folder `dataset1`)
+
+Place these four files in `dataset/`:
+
+```
+dataset/
+├── rtMatrix.txt
+├── tpMatrix.txt
+├── userlist.txt
+└── wslist.txt
+```
+
+Only (user, service) pairs observed in **both** matrices are used (entries of
+`-1` are treated as missing).
+
+---
+
+## Evaluation protocol
+
+For each matrix density *d* ∈ {1, 2, 3, 4, 5, 10, 15, 20}% and each random seed:
+
+- a fraction *d* of the observed interactions is sampled as the training set, and
+  **all remaining interactions form the test set**;
+- 5% of the training set is held out as a validation set (early stopping);
+- MAE and RMSE are reported on the test set for RT and TP, averaged over seeds.
+
+---
+
+## Reproducing the results
+
+All commands are run from `src/`.
+
+### Main results (proposed model)
+
+```bash
+python run_grid.py --chain_mode pure --pefgl_seeds
+```
+
+This runs 8 densities × 10 seeds (42–51) and writes
+`results_variant_pure_pefgl_seeds.csv`. Finished cells are saved as they
+complete, so an interrupted run resumes where it stopped. A single cell at 20%
+density can take up to about 30 minutes.
+
+Useful options:
+
+| Option | Meaning |
+|---|---|
+| `--chain_mode {pure,full,none}` | `pure` = proposed model (Variant D), `full` = Variant C, `none` = no chaining (Variant A) |
+| `--no_cross_fit` | use in-sample Stage-1 features instead of cross-fitted ones |
+| `--densities 0.01 0.05` | run only some densities |
+| `--seeds 0 1 2` | custom seeds (default in `configs.py`: 0–9) |
+| `--pefgl_seeds` | use seeds 42–51 (used for the comparison in the paper) |
+| `--output file.csv` | custom output path |
+
+Quick check (one density, one seed):
+
+```bash
+python run_grid.py --densities 0.05 --seeds 1
+```
+
+### Ablation study (Variants A–G)
+
+| Variant | Description |
+|---|---|
+| A | RT only, no chaining |
+| B | RT + TP latent features, no chaining |
+| C | Full TP → RT chain |
+| D | Pure TP → RT chain (**proposed**) |
+| E | RT predicted from the TP channel only |
+| F | Reverse chain (RT → TP) |
+| G | Same as D, but the chained TP prediction is randomly shuffled (control) |
+
+```bash
+python run_ablation_grid.py                       # all variants, all densities, seeds 0–9
+python run_ablation_grid.py --variants C D --densities 0.05 0.20
+python run_ablation_D_and_G.py                    # paired D vs G test (densities 1/5/10/20%, seeds 0–2)
+```
+
+### Hyperparameter tuning (optional)
+
+The tuned values are already set in `configs.py`. To re-run the search:
+
+```bash
+python tune_lgbm_tp.py --trials 40 --frac 0.05 --seed 0
+python tune_lgbm_rt.py --trials 40 --frac 0.05 --seed 0
+```
+
+Each script writes its best parameters to a JSON file (`best_tp_params.json`,
+`best_rt_params.json`). Copy them into `configs.py` to use them.
+
+---
+
+## Results
+
+Test MAE for response time, mean over 10 seeds (42–51), `--chain_mode pure`:
+
+| Density | 1% | 2% | 3% | 4% | 5% | 10% | 15% | 20% |
+|---|---|---|---|---|---|---|---|---|
+| RT MAE | 0.5496 | 0.4604 | 0.4079 | 0.3780 | 0.3610 | 0.3283 | 0.3144 | 0.3078 |
+
+See the paper for TP results, RMSE, fit times and the comparison with baselines.
+
+---
+
+## Citation
+
+```bibtex
+@ARTICLE{chain_wsdream,
+   author={Ayoub Mokeddem,Saber Benharzallah,Chafik Arar,Tahar Dilekh},
+   journal={Jordanian Journal of Computers and Information Technology (JJCIT)},
+   title={PRECISION AT THE EDGE: COMBATING STOCHASTIC SPARSITY VIA CORRELATION-AWARE QOS PREDICTION}, 
+   volume={12042026},
+   number={In Press},
+   pages={507 - 522},
+   doi={10.5455/jjcit.71-1784393423},
+   year={1970}
+}
+```
+
+If you use the dataset, please also cite WS-DREAM:
+
+> Z. Zheng, Y. Zhang, M. R. Lyu, "Investigating QoS of Real-World Web Services,"
+> *IEEE Transactions on Services Computing*, 7(1), 2014.
+
+---
+
+## License
+
+This project is licensed under the BSD 3-Clause License. See [LICENSE](LICENSE).
+The WS-DREAM dataset is not included and is distributed under its own terms.
