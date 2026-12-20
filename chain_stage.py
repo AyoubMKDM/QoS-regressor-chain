@@ -1,16 +1,18 @@
 """
 chain_stage.py
 ==============
-Stage 2 of the pipeline: leakage-aware LightGBM regressor chain.
+Stage 2 of the pipeline: leakage-aware LightGBM regressor chain
+(Section 3.3 of the paper).
 
 `fit_tp_with_oof` trains the throughput model with K-fold
-out-of-fold prediction on the training partition plus a
+out-of-fold prediction on the training partition (Eq. 8-9) plus a
 single model fit on the full training partition for the valid/test
 predictions.
 
 `fit_rt_stage` trains the response-time model on whatever feature
 frame it is given -- pass a frame that includes `chain_tp_pred` for
-the proposed chain, or one without it for the 'No-Chain' ablation.
+the proposed chain (Eq. 10-11), or one without it for the 'No-Chain'
+ablation (Section 4.6).
 """
 
 from __future__ import annotations
@@ -55,7 +57,7 @@ def fit_tp_with_oof(
 
         model = LGBMRegressor(
             **lgbm_params, n_estimators=10000, objective="regression_l1",
-            random_state=seed + 3000, n_jobs=2, verbosity=-1,
+            random_state=seed + 3000, n_jobs=-1, verbosity=-1,
         )
         t0 = time.perf_counter()
         model.fit(
@@ -75,7 +77,7 @@ def fit_tp_with_oof(
 
     model_full = LGBMRegressor(
         **lgbm_params, n_estimators=10000, objective="regression_l1",
-        random_state=seed + 4000, n_jobs=2, verbosity=-1,
+        random_state=seed + 4000, n_jobs=-1, verbosity=-1,
     )
     t0 = time.perf_counter()
     model_full.fit(
@@ -113,7 +115,7 @@ def fit_rt_stage(
 
     model = LGBMRegressor(
         **lgbm_params, n_estimators=10000, objective="regression_l1",
-        random_state=seed + 5000, n_jobs=2, verbosity=-1,
+        random_state=seed + 5000, n_jobs=-1, verbosity=-1,
     )
     t0 = time.perf_counter()
     model.fit(
