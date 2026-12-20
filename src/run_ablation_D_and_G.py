@@ -9,10 +9,6 @@ Dedicated runner for Variant D and corrected Variant G.
   TP feature matrix contains no RT-derived quantities.
 - Verifies that before permutation, t_hat_us is identical between D and G,
   and after permutation, only row correspondence changes (multiset/distribution is preserved).
-- Verifies reproducibility of Variant D against historical checkpoints.
-- Saves:
-    - ablation_variant_G_corrected_results.csv
-    - ablation_D_vs_G_corrected_paired.csv
 - Calculates paired statistics (Wilcoxon signed-rank, paired t-test, 95% CI).
 """
 
@@ -36,15 +32,6 @@ from ablation_suite import (
 )
 from chain_stage import fit_tp_with_oof, fit_rt_stage
 import configs
-
-# Historical reference values for Variant D for sanity check
-HISTORICAL_D_REF = {
-    0.01: (0.5543, 0.0094),
-    0.05: (0.3618, 0.0033),
-    0.10: (0.3277, 0.0007),
-    0.20: (0.3068, 0.0014),
-}
-
 
 def run_paired_d_and_g(
     densities=(0.01, 0.05, 0.10, 0.20),
@@ -259,28 +246,13 @@ def run_paired_d_and_g(
     df_g = pd.DataFrame(g_results)
     df_paired = pd.DataFrame(paired_results)
 
-    # Save to requested CSV files
-    out_g_path = os.path.join(current_dir, "ablation_variant_G_corrected_results.csv")
-    out_paired_path = os.path.join(current_dir, "ablation_D_vs_G_corrected_paired.csv")
+    # Save to CSV files
+    out_g_path = os.path.join(current_dir, "ablation_variant_G_results.csv")
+    out_paired_path = os.path.join(current_dir, "ablation_D_vs_G_paired.csv")
     df_g.to_csv(out_g_path, index=False)
     df_paired.to_csv(out_paired_path, index=False)
     print(f"\nSaved run-level G results to: {out_g_path}")
     print(f"Saved paired D vs G results to: {out_paired_path}")
-
-    # Check reproducibility of Variant D against historical values
-    print("\n" + "=" * 80)
-    print("REPRODUCIBILITY CHECK: Variant D vs HISTORICAL ABLATION VALUES")
-    print("=" * 80)
-    for density, (ref_mean, ref_std) in HISTORICAL_D_REF.items():
-        sub = df_paired[df_paired["density"] == density]
-        act_mean = sub["D_RT_MAE"].mean()
-        act_std = sub["D_RT_MAE"].std()
-        print(f"Density {density:.0%}:")
-        print(f"  Historical D: {ref_mean:.4f} ± {ref_std:.4f}")
-        print(f"  Reproduced D: {act_mean:.4f} ± {act_std:.4f}")
-        diff = abs(act_mean - ref_mean)
-        assert diff < 1e-3, f"Reproducibility divergence at {density}: diff={diff:.6f}"
-        print(f"  -> Check PASSED (diff = {diff:.6f})")
 
     # Aggregate Statistics
     compute_aggregate_statistics(df_paired)

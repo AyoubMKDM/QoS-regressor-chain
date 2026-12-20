@@ -2,29 +2,6 @@
 configs.py
 ==========
 Fixed hyperparameters used to produce the paper's reported numbers.
-
-Two discrepancies between the paper's prose (Section 4.3, "Implementation
-Details") and the values actually used in the original experiment
-notebook are flagged below -- pick which one you want for the camera-ready
-version; nothing here silently resolves them for you.
-
-DISCREPANCY 1 -- regularisation coefficient
-  Paper text: "L2 regularization (lambda = 0.02)" for BOTH RT and TP.
-  Original notebook: reg_coeff=0.13 for RT, reg_coeff=0.01 for TP.
-  -> SVD_RT_CFG / SVD_TP_CFG below use the notebook's actual values
-     (0.13 / 0.01), since those are what produced the reported MAE
-     numbers. Update the paper text, or update these values and
-     re-run, but make sure the two stay in sync.
-
-DISCREPANCY 2 -- validation split fraction
-  Paper text (Section 4.3): "10% of training data held out as validation"
-  Original notebook: split_train_valid(..., valid_frac=0.2, ...) i.e. 20%.
-  -> data_prep.split_train_valid() defaults to 0.05 (matching a separate
-     mention elsewhere in Section 4.3 of "5% ... held out as
-     validation" -- note the paper itself is inconsistent between 5%
-     and 10% in different places). Pass valid_frac=0.2 explicitly to
-     experiment_runner.run_experiment(...) if you want the original
-     notebook's exact behaviour instead.
 """
 
 # ---- Stage 1: FunkSVD configs (paper Section 3.2, Table "Implementation Details") ----

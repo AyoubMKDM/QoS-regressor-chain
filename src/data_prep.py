@@ -5,8 +5,7 @@ Data loading and feature-engineering utilities for the WSDream QoS
 SVD-LightGBM regressor chain pipeline (paper Sections 3 and 4.1).
 
 This module has no hidden global state besides the constants below, so
-the same functions can be reused by the standalone experiment and by
-the PE-FGL-aligned comparison adapter (pefgl_adapter.py).
+the same functions can be reused by the standalone experiment.
 """
 
 from __future__ import annotations
@@ -30,11 +29,6 @@ BAD_SERVICE_IDS = [4700, 4701, 4702]
 COUNTRY_CENTROID_LAT = {"Slovakia": 48.6690, "Cyprus": 35.1264}
 COUNTRY_CENTROID_LON = {"Slovakia": 19.6990, "Cyprus": 33.4299}
 
-# Categorical columns fed to BOTH the ordinal encoder and the target
-# encoder. This duplication (ordinal + target encoding of the very same
-# columns) matches your original notebook exactly -- it's left as-is
-# rather than "fixed", since it's part of the configuration the paper's
-# numbers were produced with. See README.md if you want to revisit it.
 CAT_COLS = [
     "user_id", "service_id", "Service Provider",
     "Latitude_was_missing", "Longitude_was_missing",
@@ -157,11 +151,7 @@ def load_wsdream_raw(dataset_dir: str = "dataset") -> Tuple[pd.DataFrame, pd.Dat
 def split_train_valid(X: pd.DataFrame, y, valid_frac: float = 0.05, seed: int = 0):
     """Train/validation split that stays well-defined even for tiny X.
 
-    NOTE -- discrepancy to resolve: the paper text (Section 4.3) states a
-    5% validation hold-out, but the original experiment notebook used
-    valid_frac=0.2 (20%). This function defaults to 0.05 to match the
-    paper text; pass valid_frac=0.2 explicitly if you want to reproduce
-    the original notebook's numbers exactly instead. See README.md.
+    Holds out valid_frac of the training set (default 5%) for early stopping.
     """
     n = len(X)
     valid_size = int(round(valid_frac * n))

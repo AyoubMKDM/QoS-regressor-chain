@@ -9,7 +9,7 @@ Optimization Criteria:
   - Validation MAE is computed on the UN-NORMALIZED (original) throughput scale via expm1(pred)
 
 Search space:
-  - n_factors: [2, 20] (as requested)
+  - n_factors: [2, 20]
   - learning_rate: 0.1 (fixed, dynamic bold-driver schedule handles adaptation)
   - reg_coeff: [1e-4, 0.5] (log scale)
   - bias_strategy: ['median', 'mean']
@@ -87,7 +87,7 @@ def run_svd_tp_tuning(
         model, _, _ = train_funksvd_multi_start(
             X_train, y_tp_train_log, X_valid, y_tp_valid_log,
             n_factors=n_factors,
-            learning_rate=0.1,  # Fixed as requested
+            learning_rate=0.1,  # Fixed, bold-driver adapts it.
             reg_coeff=reg_coeff,
             n_epochs=n_epochs,
             n_starts=n_starts,

@@ -60,14 +60,7 @@ def train_funksvd_multi_start(
             X_train, y_train, n_epochs=n_epochs,
             X_valid=X_valid, y_valid=y_valid,
             stopping_rounds=stopping_rounds,
-            # NOTE: verbose=0, not -1. FunkSVD.fit()'s periodic-log gate is
-            # `if verbose != 0 and i % verbose == 0`. Passing verbose=-1
-            # looks like "fully silent" but Python defines i % -1 == 0 for
-            # every i, so that gate becomes true on EVERY epoch -- the
-            # opposite of silent. verbose=0 correctly skips the periodic
-            # logs; the (separately-gated, `verbose != -1`) early-stopping
-            # message will still print once if a run actually stops early,
-            # which is fine for a multi-start loop.
+            # verbose=0 silences per-epoch logs (verbose=-1 would log every epoch)
             verbose=0,
             bias_strategy=bias_strategy, random_seed=seed,
         )

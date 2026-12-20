@@ -9,10 +9,8 @@ matters a lot in practice).
 
 The heavy lifting for one already-split (train/valid/test) cell lives
 in `run_pipeline_on_split`, which is reused both by the standalone
-density-sweep (`run_single_density_seed` / `run_experiment`) and by the
-PE-FGL-aligned adapter in pefgl_adapter.py -- this guarantees both
-pipelines run *exactly* the same modelling code, only the splitting
-differs.
+density-sweep (`run_single_density_seed` / `run_experiment`) 
+The modelling for one train/valid/test split is in run_pipeline_on_split.
 """
 
 from __future__ import annotations
