@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "SVD-LightGBM Regressor Chain for QoS Prediction"
+type: software
+license: BSD-3-Clause
+repository-code: "https://github.com/AyoubMKDM/QoS-regressor-chain"
+authors:
+  - family-names: Mokeddem
+    given-names: Ayoub
+preferred-citation:
+  type: article
+  title: "Precision at the Edge: Combating Stochastic Sparsity via Correlation-Aware QoS Prediction"
+  authors:
+    - family-names: Mokeddem
+      given-names: Ayoub
+    - family-names: Benharzallah
+      given-names: Saber
+    - family-names: Arar
+      given-names: Chafik
+    - family-names: Dilekh
+      given-names: Tahar
+  journal: "Jordanian Journal of Computers and Information Technology"
+  volume: 12
+  issue: 4
+  start: 507
+  end: 522
+  year: 2026
+  doi: "10.5455/jjcit.71-1784393423"
+  url: "https://jjcit.org/paper/311/PRECISION-AT-THE-EDGE-COMBATING-STOCHASTIC-SPARSITY-VIA-CORRELATION-AWARE-QOS-PREDICTION"
