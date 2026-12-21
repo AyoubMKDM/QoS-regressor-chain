@@ -1,7 +1,6 @@
 """
 run_ablation_D_and_G.py
 =======================
-Dedicated runner for Variant D and corrected Variant G.
 
 - Runs strictly on densities: [0.01, 0.05, 0.10, 0.20] and outer seeds: [0, 1, 2].
 - Verifies programmatically that D and G share identical outer partitions,
@@ -166,7 +165,7 @@ def run_paired_d_and_g(
             d_rt_rmse = float(np.sqrt(np.mean((y_rt_test - pred_rt_te_d) ** 2)))
             print(f"Variant D: RT Test MAE={d_rt_mae:.4f}, RMSE={d_rt_rmse:.4f} (fit {rt_fit_time_d:.1f}s)", flush=True)
 
-            # 5. Permutation for Corrected Variant G
+            # 5. Permutation for Variant G
             permutation_seed = seed + 6000
             rng = np.random.default_rng(seed=permutation_seed)
 
@@ -187,7 +186,7 @@ def run_paired_d_and_g(
             assert not np.array_equal(oof_tp_tr, oof_tp_tr_perm)
             assert not np.array_equal(pred_tp_te, pred_tp_te_perm)
 
-            # 6. Final Step 2 for Corrected Variant G
+            # 6. Final Step 2 for Variant G
             chain_payload_g = (oof_tp_tr_perm, pred_tp_va_perm, pred_tp_te_perm, chain_col_name)
             X_tr_g, X_va_g, X_te_g = feature_pool.get_feature_frames(chain_preds=chain_payload_g)
 
@@ -262,7 +261,7 @@ def run_paired_d_and_g(
 
 def compute_aggregate_statistics(df_paired: pd.DataFrame):
     print("\n" + "=" * 80)
-    print("AGGREGATE STATISTICS: VARIANT D vs CORRECTED VARIANT G")
+    print("AGGREGATE STATISTICS: VARIANT D vs VARIANT G")
     print("=" * 80)
 
     agg_rows = []

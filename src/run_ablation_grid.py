@@ -1,10 +1,10 @@
 """
 run_ablation_grid.py
 ====================
-CLI runner for ablation and chaining experiment variants A through F.
+CLI runner for ablation and chaining experiment variants A through G.
 
 Examples:
-  # Run all variants (A-F) on 5% density:
+  # Run all variants (A-G) on 5% density:
   python run_ablation_grid.py --variants all --densities 0.05 --seeds 0
 
   # Run specific variants:

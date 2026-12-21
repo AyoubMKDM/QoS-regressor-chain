@@ -8,7 +8,7 @@ Architecture:
   - VariantConfig: Declarative specification for any chaining or ablation variant.
   - FeaturePool: Assembles and resolves required feature subsets dynamically.
   - ModularPipelineExecutor: Executes Step 1 (OOF chaining) and Step 2 (Final target).
-  - AblationRegistry: Factory for retrieving and listing variants A through F.
+  - AblationRegistry: Factory for retrieving and listing variants A through G.
 """
 
 from __future__ import annotations

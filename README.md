@@ -1,5 +1,18 @@
 # SVD–LightGBM Regressor Chain for QoS Prediction
 
+[![Paper](https://img.shields.io/badge/Paper-JJCIT-blue)](https://jjcit.org/paper/311/PRECISION-AT-THE-EDGE-COMBATING-STOCHASTIC-SPARSITY-VIA-CORRELATION-AWARE-QOS-PREDICTION)
+[![DOI](https://img.shields.io/badge/DOI-10.5455%2Fjjcit.71--1784393423-blue)](https://doi.org/10.5455/jjcit.71-1784393423)
+[![License](https://img.shields.io/badge/Code-BSD%203--Clause-green)](LICENSE)
+
+Official code for:
+
+> **Precision at the Edge: Combating Stochastic Sparsity via Correlation-Aware QoS Prediction**
+> Ayoub Mokeddem, Saber Benharzallah, Chafik Arar, Tahar Dilekh
+> *Jordanian Journal of Computers and Information Technology (JJCIT)*, vol. 12, no. 4, pp. 507–522, December 2026.
+> **[Read the open-access article on the JJCIT website](https://jjcit.org/paper/311/PRECISION-AT-THE-EDGE-COMBATING-STOCHASTIC-SPARSITY-VIA-CORRELATION-AWARE-QOS-PREDICTION)**
+
+# SVD–LightGBM Regressor Chain for QoS Prediction
+
 Code for the paper **"Precision at the Edge: Combating Stochastic Sparsity via
 Correlation-Aware QoS Prediction"** (JJCIT, under review).
 
@@ -53,8 +66,8 @@ They look for the data in `../dataset/` first and fall back to `./dataset/`.
 Tested with Python 3.9.
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/AyoubMKDM/QoS-regressor-chain.git
+cd QoS-regressor-chain
 python -m venv .venv
 # Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
@@ -71,6 +84,13 @@ The experiments use **WS-DREAM dataset #1** (339 users × 5,825 services, RT and
 matrices). Download it from the official repository:
 
 <https://github.com/wsdream/wsdream-dataset> (folder `dataset1`)
+
+Or download it automatically:
+
+```bash
+cd dataset
+python download_dataset.py
+```
 
 Place these four files in `dataset/`:
 
@@ -185,7 +205,7 @@ See the paper for TP results, RMSE, fit times and the comparison with baselines.
    number={In Press},
    pages={507 - 522},
    doi={10.5455/jjcit.71-1784393423},
-   year={1970}
+   year={2026}
 }
 ```
 

@@ -18,7 +18,7 @@ from reporting import comprehensive_mae_table
 def main():
     parser = argparse.ArgumentParser(description="Run QoS prediction grid sweep.")
     parser.add_argument("--chain_mode", type=str, choices=["pure", "full", "none"], default="pure",
-                        help="Chaining architecture mode: 'pure' (Variant D, default), 'full' (legacy Variant C), or 'none' (Variant A)")
+                        help="Chaining architecture mode: 'pure' (Variant D, default), 'full' (Variant C), or 'none' (Variant A)")
     parser.add_argument("--cross_fit", action="store_true", default=True, help="Enable Stage-1 SVD K-fold cross-fitting (default: True)")
     parser.add_argument("--no_cross_fit", dest="cross_fit", action="store_false", help="Disable Stage-1 cross-fitting (use in-sample features)")
     parser.add_argument("--output", type=str, default=None, help="Output checkpoint CSV path")

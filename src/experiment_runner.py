@@ -58,7 +58,7 @@ def run_pipeline_on_split(
       - 'pure' (default, Variant D): Pure TP model (metadata + TP latents)
         chained into RT model (metadata + RT latents + chain_tp_pred).
         Zero RT leakage into Step 1; zero raw TP latents in Step 2.
-      - 'full' (legacy Variant C): Full cross-QoS inputs in both stages.
+      - 'full' (Variant C): Full cross-QoS inputs in both stages.
       - 'none' (Variant A): Unchained RT model.
     """
     y_rt_train, y_tp_train = y_train["response time"], y_train["throughput"]
