@@ -11,10 +11,6 @@ Official code for:
 > *Jordanian Journal of Computers and Information Technology (JJCIT)*, vol. 12, no. 4, pp. 507–522, December 2026.
 > **[Read the open-access article on the JJCIT website](https://jjcit.org/paper/311/PRECISION-AT-THE-EDGE-COMBATING-STOCHASTIC-SPARSITY-VIA-CORRELATION-AWARE-QOS-PREDICTION)**
 
-# SVD–LightGBM Regressor Chain for QoS Prediction
-
-Code for the paper **"Precision at the Edge: Combating Stochastic Sparsity via
-Correlation-Aware QoS Prediction"** (JJCIT, under review).
 
 The method predicts the **response time (RT)** and **throughput (TP)** of web
 services when only a small fraction of user–service measurements are observed.
@@ -30,6 +26,9 @@ It works in two stages:
    user and service metadata (ordinal and target encoding, TF-IDF on the WSDL
    address, numeric features) and the Stage-1 outputs.
 
+> **Note:** in the released configuration (`--chain_mode pure`), the RT model uses
+> metadata, RT-side SVD features and the chained TP prediction. TP-side SVD features
+> reach it only through that prediction, not as direct inputs as the paper describes.
 ---
 
 ## Repository structure
@@ -147,7 +146,7 @@ Useful options:
 Quick check (one density, one seed):
 
 ```bash
-python run_grid.py --densities 0.05 --seeds 1
+python run_grid.py --densities 0.01 --seeds 1
 ```
 
 ### Ablation study (Variants A–G)
@@ -201,7 +200,7 @@ See the paper for TP results, RMSE, fit times and the comparison with baselines.
    author={Ayoub Mokeddem,Saber Benharzallah,Chafik Arar,Tahar Dilekh},
    journal={Jordanian Journal of Computers and Information Technology (JJCIT)},
    title={PRECISION AT THE EDGE: COMBATING STOCHASTIC SPARSITY VIA CORRELATION-AWARE QOS PREDICTION}, 
-   volume={12042026},
+   volume={12},
    number={In Press},
    pages={507 - 522},
    doi={10.5455/jjcit.71-1784393423},

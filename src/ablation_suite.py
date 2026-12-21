@@ -1,7 +1,7 @@
 """
 ablation_suite.py
 =================
-Modular Ablation and Chaining Engine for QoS Prediction (Variants A through F).
+Modular Ablation and Chaining Engine for QoS Prediction (Variants A through G).
 
 Architecture:
   - Declarative FeatureGroup flags (METADATA, RT_SVD, TP_SVD, CHAIN_PRED).
