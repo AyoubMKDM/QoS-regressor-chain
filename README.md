@@ -197,11 +197,11 @@ See the paper for TP results, RMSE, fit times and the comparison with baselines.
 
 ```bibtex
 @ARTICLE{chain_wsdream,
-   author={Ayoub Mokeddem,Saber Benharzallah,Chafik Arar,Tahar Dilekh},
+   author={Mokeddem, Ayoub and Benharzallah, Saber and Arar, Chafik and Dilekh, Tahar},
    journal={Jordanian Journal of Computers and Information Technology (JJCIT)},
    title={PRECISION AT THE EDGE: COMBATING STOCHASTIC SPARSITY VIA CORRELATION-AWARE QOS PREDICTION}, 
    volume={12},
-   number={In Press},
+   number={4},
    pages={507 - 522},
    doi={10.5455/jjcit.71-1784393423},
    year={2026}

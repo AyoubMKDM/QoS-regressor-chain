@@ -2,6 +2,16 @@ cff-version: 1.2.0
 message: "If you use this code, please cite the paper below."
 title: "SVD-LightGBM Regressor Chain for QoS Prediction"
 type: software
+version: 1.0.0
+date-released: 2026-12-21
+abstract: "Code of the SVD-LightGBM regressor chain, which predicts throughput first and then uses that prediction to predict response time on WS-DREAM dataset."
+keywords:
+  - QoS prediction
+  - service recommendation
+  - mobile edge computing
+  - regressor chain
+  - LightGBM
+  - WS-DREAM
 license: BSD-3-Clause
 repository-code: "https://github.com/AyoubMKDM/QoS-regressor-chain"
 authors:
