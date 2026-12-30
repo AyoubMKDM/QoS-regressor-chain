@@ -3,7 +3,7 @@
 [![Paper](https://img.shields.io/badge/Paper-JJCIT-blue)](https://jjcit.org/paper/311/PRECISION-AT-THE-EDGE-COMBATING-STOCHASTIC-SPARSITY-VIA-CORRELATION-AWARE-QOS-PREDICTION)
 [![DOI](https://img.shields.io/badge/DOI-10.5455%2Fjjcit.71--1784393423-blue)](https://doi.org/10.5455/jjcit.71-1784393423)
 [![License](https://img.shields.io/badge/Code-BSD%203--Clause-green)](LICENSE)
-
+[![Code DOI](https://img.shields.io/badge/Code%20DOI-10.5281%2Fzenodo.25795877-blue)](https://doi.org/10.5281/zenodo.25795877)
 Official code for:
 
 > **Precision at the Edge: Combating Stochastic Sparsity via Correlation-Aware QoS Prediction**
@@ -195,6 +195,8 @@ See the paper for TP results, RMSE, fit times and the comparison with baselines.
 
 ## Citation
 
+If you use this code, please cite the paper:
+
 ```bibtex
 @ARTICLE{chain_wsdream,
    author={Mokeddem, Ayoub and Benharzallah, Saber and Arar, Chafik and Dilekh, Tahar},
@@ -205,6 +207,19 @@ See the paper for TP results, RMSE, fit times and the comparison with baselines.
    pages={507 - 522},
    doi={10.5455/jjcit.71-1784393423},
    year={2026}
+}
+```
+
+To cite the code itself:
+
+```bibtex
+@software{mokeddem_chain_code,
+  author    = {Mokeddem, Ayoub},
+  title     = {{SVD-LightGBM} Regressor Chain for {QoS} Prediction},
+  version   = {1.0.0},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25795878}
 }
 ```
 
